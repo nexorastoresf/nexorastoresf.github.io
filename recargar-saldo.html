@@ -53,8 +53,9 @@ button.secondary,.action.secondary{background:#1b2430;color:#fff;border:1px soli
 <div class="eyebrow">BILLETERA NEXORA</div><h1>Recarga tu saldo desde Yape o tu banco</h1>
 <p class="muted">Todos los métodos envían el dinero al <strong>mismo Yape con DNI de NEXORA</strong>. Selecciona desde dónde pagarás; el saldo solo se acredita cuando confirmemos el ingreso real.</p>
 <section class="nx-return-checkout" id="nxReturnCheckout" hidden aria-label="Retomar compra">
-  <strong>¿Estabas realizando una compra?</strong>
-  <p>Tu pedido seleccionado puede retomarse en esta misma pestaña. Si ya solicitaste una recarga, espera a que figure como aprobada: una solicitud pendiente todavía no permite pagar.</p>
+  <strong id="returnProduct"></strong>
+  <p id="returnBalance" aria-live="polite"></p>
+  <p>El pedido queda guardado en esta pestaña. Después de la aprobación, pulsa «Actualizar saldo e historial» y vuelve a tu compra para confirmarla.</p>
   <a href="pago.html">← Regresar a revisar mi compra</a>
 </section>
 <div id="gate" class="card"><p id="gateText">Comprobando tu cuenta…</p><a id="loginLink" class="action" href="login.html" hidden>Iniciar sesión</a></div>
@@ -128,9 +129,13 @@ import { auth } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 import { requestYapeTopup, getMyWallet, getMyTopups, formatSoles, parseSoles } from "./wallet-data.js";
 // Solo mostrar el acceso de regreso cuando esta pestaña conserva un pedido.
+let pendingOrder = null;
 try{
   const saved=JSON.parse(sessionStorage.getItem("nexoraOrder")||"null");
   if(saved && typeof saved.gameKey==="string" && typeof saved.product==="string" && Number(saved.price)>0){
+    pendingOrder = saved;
+    document.getElementById("returnProduct").textContent = [saved.game, saved.product,
+      saved.playerId && "ID "+saved.playerId, saved.serverId && "Servidor "+saved.serverId].filter(Boolean).join(" · ");
     document.getElementById("nxReturnCheckout").hidden=false;
   }
 }catch{
@@ -264,6 +269,12 @@ proofInput.addEventListener("change",async()=>{
 async function refresh(){
   const [balance,topups]=await Promise.all([getMyWallet(),getMyTopups()]);
   document.getElementById("balance").textContent=formatSoles(balance);
+  if (pendingOrder) {
+    const missing = Math.round(Number(pendingOrder.price) * 100) - balance;
+    document.getElementById("returnBalance").textContent = missing > 0
+      ? "Te faltan "+formatSoles(missing)+". Recarga mínima de saldo: S/ 10.00."
+      : "Ya tienes saldo suficiente para volver y confirmar tu pedido.";
+  }
   const list=document.getElementById("topups");list.replaceChildren();
   if(!topups.length){const p=document.createElement("p");p.className="muted";p.textContent="Todavía no tienes solicitudes.";list.append(p);}
   for(const t of topups){

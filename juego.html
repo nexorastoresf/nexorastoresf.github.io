@@ -1717,7 +1717,12 @@ a{
           >
 
             <div class="input-group">
-
+              <details id="freeFireIdHelp" hidden>
+                <summary>¿Dónde encuentro mi ID?</summary>
+                <p>Toca tu nombre en la pantalla principal de Free Fire. En Galería, copia el ID que aparece debajo de tu nombre y pégalo aquí.</p>
+                <img src="free-fire-ayuda-id.webp" alt="Perfil de Free Fire con el ID señalado debajo del nombre" width="1235" height="590" loading="lazy" style="width:100%;height:auto">
+                <a href="https://ffsoporte.garena.com/hc/es-419/articles/360031572451" target="_blank" rel="noopener">Ver guía de Garena ↗</a>
+              </details>
               <input
                 type="text"
                 id="playerId"
@@ -2267,6 +2272,11 @@ document.body.dataset.gameTheme = gameKey;
 const game =
   games[gameKey];
 
+if (gameKey === "free-fire") {
+  document.querySelector(".nx-buy-route").remove();
+  document.getElementById("freeFireIdHelp").hidden = false;
+}
+
 const robuxMaintenance = false; // Robux reactivados. Cambiar a gameKey === "roblox" para volver a mantenimiento.
 
 
@@ -2741,9 +2751,7 @@ function renderProducts(){
                 ${productName}
               </div>
 
-              <div class="product-desc">
-                Entrega en menos de 24 horas
-              </div>
+              ${gameKey === "free-fire" ? "" : '<div class="product-desc">Entrega en menos de 24 horas</div>'}
 
               <div class="product-bottom">
 
